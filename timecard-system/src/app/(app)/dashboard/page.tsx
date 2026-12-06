@@ -18,14 +18,7 @@ export default async function DashboardPage() {
     prisma.attendance.findMany({ where: { userId: user.id }, orderBy: { workDate: "desc" }, take: 10, include: { store: true } }),
   ]);
 
-  const onBreak = !!(todayRecord?.breakStart && !todayRecord.breakEnd);
-  const status = !todayRecord?.clockIn
-    ? "未出勤"
-    : todayRecord.clockOut
-      ? "退勤済み"
-      : onBreak
-        ? "休憩中"
-        : "勤務中";
+  const status = !todayRecord?.clockIn ? "未出勤" : todayRecord.clockOut ? "退勤済み" : "勤務中";
 
   return (
     <div>
@@ -40,19 +33,17 @@ export default async function DashboardPage() {
           <span className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-navy">{status}</span>
         </CardHeader>
         <CardContent>
-          <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-6">
+          <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
             <StatCard label="出勤" value={fmtTime(todayRecord?.clockIn)} />
-            <StatCard label="休憩開始" value={fmtTime(todayRecord?.breakStart)} />
-            <StatCard label="休憩終了" value={fmtTime(todayRecord?.breakEnd)} />
             <StatCard label="退勤" value={fmtTime(todayRecord?.clockOut)} />
-            <StatCard label="休憩合計" value={`${todayRecord?.breakMinutes ?? 0} 分`} />
+            <StatCard label="休憩" value={`${todayRecord?.breakMinutes ?? 0} 分`} />
             <StatCard label="実働" value={todayRecord?.workMinutes != null ? minutesToHhmm(todayRecord.workMinutes) : "-"} />
           </div>
           <PunchButtons
             canClockIn={!todayRecord?.clockIn}
-            canBreakStart={!!todayRecord?.clockIn && !todayRecord.clockOut && !onBreak}
-            canBreakEnd={onBreak}
             canClockOut={!!todayRecord?.clockIn && !todayRecord.clockOut}
+            clockedIn={!!todayRecord?.clockIn}
+            breakMinutes={todayRecord?.breakMinutes ?? 0}
           />
         </CardContent>
       </Card>
@@ -68,8 +59,6 @@ export default async function DashboardPage() {
                 <TableHead>日付</TableHead>
                 <TableHead>店舗</TableHead>
                 <TableHead>出勤</TableHead>
-                <TableHead>休憩開始</TableHead>
-                <TableHead>休憩終了</TableHead>
                 <TableHead>退勤</TableHead>
                 <TableHead>休憩</TableHead>
                 <TableHead>実働</TableHead>
@@ -78,7 +67,7 @@ export default async function DashboardPage() {
             <TableBody>
               {recent.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground">
+                  <TableCell colSpan={6} className="text-center text-muted-foreground">
                     まだ履歴がありません。
                   </TableCell>
                 </TableRow>
@@ -90,8 +79,6 @@ export default async function DashboardPage() {
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{r.store.name}</TableCell>
                   <TableCell>{fmtTime(r.clockIn)}</TableCell>
-                  <TableCell>{fmtTime(r.breakStart)}</TableCell>
-                  <TableCell>{fmtTime(r.breakEnd)}</TableCell>
                   <TableCell>{fmtTime(r.clockOut)}</TableCell>
                   <TableCell>{minutesToHhmm(r.breakMinutes)}</TableCell>
                   <TableCell>{r.workMinutes != null ? minutesToHhmm(r.workMinutes) : "-"}</TableCell>

@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { calcWorkMinutes, nowMinute, roundToNearest5, todayJst } from "@/lib/time";
+import { BREAK_PRESETS } from "@/lib/constants";
 
 type PunchAction = "clock_in" | "break_start" | "break_end" | "clock_out";
 export type PunchResult = { ok: boolean; message: string } | null;
@@ -71,4 +72,25 @@ export async function punch(action: PunchAction): Promise<PunchResult> {
   }
 
   return { ok: false, message: "不正な操作です。" };
+}
+
+/** 今日の休憩時間を選ぶ（45分／60分／140分）。出勤後なら何度でも選び直せる */
+export async function setBreakForm(formData: FormData): Promise<PunchResult> {
+  const user = await requireUser();
+  const minutes = Number(formData.get("minutes"));
+  if (!(BREAK_PRESETS as readonly number[]).includes(minutes)) return { ok: false, message: "休憩時間の選択が正しくありません。" };
+
+  const record = await prisma.attendance.findUnique({ where: { userId_workDate: { userId: user.id, workDate: todayJst() } } });
+  if (!record || !record.clockIn) return { ok: false, message: "先に出勤打刻をしてください。" };
+
+  await prisma.attendance.update({
+    where: { id: record.id },
+    data: {
+      breakMinutes: minutes,
+      breakStart: null,
+      breakEnd: null,
+      workMinutes: record.clockOut ? calcWorkMinutes(record.clockIn, record.clockOut, minutes) : null,
+    },
+  });
+  return { ok: true, message: `休憩時間を${minutes}分にしました。` };
 }

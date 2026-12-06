@@ -19,7 +19,7 @@ export const HQ_STORE_NAME = "本部";
 export const BRANDS = ["本部", "からだラボ整骨院", "ラコンシェル", "鍼灸ラコンシェル"] as const;
 
 /** 休憩時間のワンタッチ入力候補（分） */
-export const BREAK_PRESETS = [60, 140] as const;
+export const BREAK_PRESETS = [45, 60, 140] as const;
 
 /** 初期登録する全店舗（旧システムと同じ） */
 export const ALL_STORES = [
