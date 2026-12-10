@@ -11,6 +11,9 @@ import { REPORT_TYPES, BUSINESS_TYPES, STORE_STATUS, label } from "@/lib/constan
 import { DeleteReportButton } from "./delete-report-button";
 import type { Prisma } from "@prisma/client";
 
+// DBを読む画面は毎回サーバーで最新を描画する
+export const dynamic = "force-dynamic";
+
 export default async function ReportsPage({
   searchParams,
 }: {

@@ -9,6 +9,9 @@ import { AddKpiToggle, EditKpiToggle, BulkAddKpi, ClearScopeKpiButton } from "./
 import { deleteKpiItem, moveKpiItem, reorderKpiItem, autoFillCategories, copyKpiTemplate } from "./actions";
 import { BUSINESS_TYPES, INPUT_TYPES, GOOD_DIRECTIONS, label } from "@/lib/constants";
 
+// DBを読む画面は毎回サーバーで最新を描画する
+export const dynamic = "force-dynamic";
+
 // カテゴリ見出しの色（報告フォームと合わせる）
 const CATEGORY_COLORS = [
   "bg-navy text-white",

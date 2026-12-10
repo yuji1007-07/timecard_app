@@ -10,6 +10,9 @@ import { ReportSetup, type StoreOpt } from "./report-setup";
 import { ReportForm } from "./report-form";
 import { INFLOW_CHANNELS, BUSINESS_TYPES, label } from "@/lib/constants";
 
+// DBを読む画面は毎回サーバーで最新を描画する
+export const dynamic = "force-dynamic";
+
 export default async function NewReportPage({
   searchParams,
 }: {

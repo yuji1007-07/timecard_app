@@ -12,6 +12,9 @@ import { updateReportPeriod } from "../../actions";
 import { addMonthStr, weekLabel, monthWeek, jstNow, MONTH_WEEK_RANGES } from "@/lib/utils";
 import { INFLOW_CHANNELS, BUSINESS_TYPES, label } from "@/lib/constants";
 
+// DBを読む画面は毎回サーバーで最新を描画する
+export const dynamic = "force-dynamic";
+
 const s = (n: number | null) => (n != null ? String(n) : "");
 
 export default async function EditReportPage({ params }: { params: Promise<{ id: string }> }) {

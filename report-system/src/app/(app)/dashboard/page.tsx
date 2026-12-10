@@ -14,6 +14,9 @@ import { Button } from "@/components/ui/button";
 import { label, BUSINESS_TYPES } from "@/lib/constants";
 import { NotifyButton } from "./notify-button";
 
+// DBを読む画面は毎回サーバーで最新を描画する
+export const dynamic = "force-dynamic";
+
 // 月次レポートの kpiValues から、名前候補で最初にヒットした値を取り出す
 function pickKpi(
   values: { kpiName: string; target: number | null; current: number | null; forecast: number | null }[],

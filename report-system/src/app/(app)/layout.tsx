@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/session";
 import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
 import { LogoutButton } from "@/components/logout-button";
 import { MobileMenu } from "@/components/mobile-menu";
+import { NavProgress } from "@/components/nav-progress";
 import { ROLES, label } from "@/lib/constants";
 
 const AREA_NAV: NavItem[] = [
@@ -31,6 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen">
+      <NavProgress />
       {/* サイドバー（PC） */}
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-navy px-3 py-5 text-white md:flex">
         <Link href="/dashboard" className="mb-6 px-2">

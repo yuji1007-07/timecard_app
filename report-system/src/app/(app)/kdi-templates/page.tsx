@@ -9,6 +9,9 @@ import { AddKdiToggle, EditKdiToggle } from "./kdi-item-form";
 import { deleteKdiItem, copyKdiTemplate } from "./actions";
 import { BUSINESS_TYPES, FREQUENCIES, label } from "@/lib/constants";
 
+// DBを読む画面は毎回サーバーで最新を描画する
+export const dynamic = "force-dynamic";
+
 const BIZ = ["SEIKOTSU", "ESTHE", "SHINKYU"] as const;
 
 export default async function KdiTemplatesPage({

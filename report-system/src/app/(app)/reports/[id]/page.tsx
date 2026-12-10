@@ -14,6 +14,9 @@ import { splitDataIssues } from "@/lib/deadline-actions";
 import { assignSavedValues, assignSavedProjections } from "@/lib/kpi-values";
 import { REPORT_TYPES, KDI_STATUS, BUSINESS_TYPES, FREQUENCIES, label } from "@/lib/constants";
 
+// DBを読む画面は毎回サーバーで最新を描画する
+export const dynamic = "force-dynamic";
+
 // カテゴリ見出しの色
 const KPI_CATEGORY_COLORS = [
   "bg-navy text-white",

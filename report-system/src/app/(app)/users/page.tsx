@@ -8,6 +8,9 @@ import { UserForm, EditUserToggle } from "./user-form";
 import { deleteUser } from "./actions";
 import { ROLES, label } from "@/lib/constants";
 
+// DBを読む画面は毎回サーバーで最新を描画する
+export const dynamic = "force-dynamic";
+
 export default async function UsersPage() {
   const me = await requireAreaManager();
   const [users, stores] = await Promise.all([

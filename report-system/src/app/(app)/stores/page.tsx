@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { StoreForm } from "./store-form";
 import { BUSINESS_TYPES, STORE_STATUS, label } from "@/lib/constants";
 
+// DBを読む画面は毎回サーバーで最新を描画する
+export const dynamic = "force-dynamic";
+
 export default async function StoresPage() {
   await requireAreaManager();
   const stores = await prisma.store.findMany({

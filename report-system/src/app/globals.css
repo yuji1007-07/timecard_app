@@ -42,3 +42,9 @@
 .table-grid td {
   @apply border-b border-border px-3 py-2 text-left align-middle;
 }
+
+/* 画面遷移中のバー（src/components/nav-progress.tsx） */
+@keyframes nav-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}

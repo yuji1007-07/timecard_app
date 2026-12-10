@@ -12,6 +12,9 @@ import { ScopePanel } from "./scope-panel";
 import { StoreEdit } from "./store-edit";
 import { BUSINESS_TYPES, STORE_STATUS, label } from "@/lib/constants";
 
+// DBを読む画面は毎回サーバーで最新を描画する
+export const dynamic = "force-dynamic";
+
 export default async function StoreKartePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser();

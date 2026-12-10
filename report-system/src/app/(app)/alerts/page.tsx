@@ -9,6 +9,9 @@ import { deleteAlert, toggleAlert } from "./actions";
 import { ALERT_TARGET_TYPES, ALERT_OPERATORS, ALERT_COLORS, ALERT_COLOR_CLASS, PRIORITIES, label } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
+// DBを読む画面は毎回サーバーで最新を描画する
+export const dynamic = "force-dynamic";
+
 export default async function AlertsPage() {
   await requireAreaManager();
   const [conditions, stores, depts] = await Promise.all([
