@@ -69,9 +69,39 @@ export function useStaffFilter(users: ProgressMatrix["users"], showStoreTabs: bo
 /** 2026-11-12 → 11/12 */
 const md = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 
+/** 最終ログインの表示（スタッフ名の下に出す） */
+function LastLogin({ on }: { on: string | null }) {
+  return on ? <span>最終ログイン {md(on)}</span> : <span className="text-amber-700">未ログイン</span>;
+}
+
 /** 進捗表：スタッフ×動画 */
 export function ProgressTable({ matrix, showStoreTabs }: { matrix: ProgressMatrix; showStoreTabs: boolean }) {
-  const { filtered, tabs, storeId } = useStaffFilter(matrix.users, showStoreTabs);
+  // 全員分のアカウントがあるが、一度もログインしていない人は見る必要が薄いので、既定はログインした人だけ。
+  // 並びは最終ログインが新しい順（店舗も、いちばん最近ログインした人がいる店舗から）。
+  // ブランド・店舗の件数もこの絞り込みに合わせるため、先にログインで絞ってから店舗などで絞る
+  const [login, setLogin] = useState<"in" | "never" | "">("in");
+  const loggedInCount = matrix.users.filter((u) => u.lastLoginAt).length;
+  const neverCount = matrix.users.length - loggedInCount;
+  const loginUsers = useMemo(
+    () =>
+      matrix.users
+        .filter((u) => (login === "in" ? !!u.lastLoginAt : login === "never" ? !u.lastLoginAt : true))
+        .sort((a, b) => (b.lastLoginAt ?? "").localeCompare(a.lastLoginAt ?? "")),
+    [matrix.users, login]
+  );
+  const { filtered, tabs, storeId } = useStaffFilter(loginUsers, showStoreTabs);
+  const loginTabs = (
+    <FilterTabs
+      title="ログイン"
+      value={login}
+      onChange={(v) => setLogin(v as typeof login)}
+      options={[
+        { value: "in", label: "ログインした人", count: loggedInCount },
+        { value: "never", label: "未ログイン", count: neverCount },
+        { value: "", label: "すべて", count: matrix.users.length },
+      ]}
+    />
+  );
   // シリーズ（KPI・問診など）で動画をまとめる。2種類以上あるときだけタブを出す
   const [series, setSeries] = useState("");
   const seriesList = useMemo(() => [...new Set(matrix.videos.map((v) => v.series || NO_SERIES_LABEL))], [matrix.videos]);
@@ -142,7 +172,7 @@ export function ProgressTable({ matrix, showStoreTabs }: { matrix: ProgressMatri
         <div className="min-w-0 flex-1">
           <div className="font-medium">{u.name}</div>
           <div className="text-xs text-muted-foreground">
-            {label(POSITIONS, u.position)}
+            {label(POSITIONS, u.position)}・<LastLogin on={u.lastLoginOn} />
             {c.viewCount > 0 && (
               <>
                 ・視聴 {c.viewCount}回{c.lastViewedOn && <>（最終 {md(c.lastViewedOn)}）</>}
@@ -173,6 +203,9 @@ export function ProgressTable({ matrix, showStoreTabs }: { matrix: ProgressMatri
       <td className={`sticky left-0 z-10 max-w-[11rem] bg-card py-2.5 pr-3 align-top ${grouped ? "pl-9" : "pl-3"}`}>
         <div className="font-medium">{u.name}</div>
         <div className="text-xs text-muted-foreground">{label(POSITIONS, u.position)}</div>
+        <div className="text-xs text-muted-foreground" data-testid="last-login">
+          <LastLogin on={u.lastLoginOn} />
+        </div>
       </td>
       {videos.map((v) => {
         const c = matrix.cells[u.id][v.id];
@@ -213,15 +246,25 @@ export function ProgressTable({ matrix, showStoreTabs }: { matrix: ProgressMatri
   return (
     <div className="space-y-4">
       <div className="space-y-2">
+        {loginTabs}
         {tabs}
         {seriesTabs}
-        <div className="hidden md:block">
-          <FilterTabs
-            title="動画"
+        {/* 動画はチップだと本数が増えるほど何行も場所を取るので、PCはプルダウンで選ぶ */}
+        <div className="hidden items-center gap-2 md:flex">
+          <div className="w-14 shrink-0 text-xs font-medium text-muted-foreground">動画</div>
+          <select
             value={videoId}
-            onChange={setVideoId}
-            options={[{ value: "", label: "すべて" }, ...allVideos.map((v) => ({ value: v.id, label: v.title }))]}
-          />
+            onChange={(e) => setVideoId(e.target.value)}
+            className="h-11 min-w-[18rem] max-w-full rounded-lg border border-input bg-background px-3 text-sm"
+            data-testid="video-select"
+          >
+            <option value="">すべて（{allVideos.length}本）</option>
+            {allVideos.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.title}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -316,6 +359,7 @@ export function ProgressTable({ matrix, showStoreTabs }: { matrix: ProgressMatri
         <div className="text-sm text-muted-foreground" data-testid="progress-count">
           表示 {rows.length}名{rows.length !== matrix.users.length ? ` / 全${matrix.users.length}名` : ""}
           {grouped && groups.length > 0 && <span>（{groups.length}店舗。店舗名を押すとスタッフが開きます）</span>}
+          {login === "in" && neverCount > 0 && <span className="ml-1">・未ログインの{neverCount}名は非表示</span>}
         </div>
         {grouped && groups.length > 0 && (
           <button
@@ -329,7 +373,9 @@ export function ProgressTable({ matrix, showStoreTabs }: { matrix: ProgressMatri
       </div>
 
       {rows.length === 0 ? (
-        <div className="hidden rounded-lg border p-8 text-center text-sm text-muted-foreground md:block">該当するスタッフはいません。</div>
+        <div className="hidden rounded-lg border p-8 text-center text-sm text-muted-foreground md:block">
+          {login === "in" && neverCount > 0 ? "まだ誰もログインしていません。「ログイン」の「すべて」で全員を表示できます。" : "該当するスタッフはいません。"}
+        </div>
       ) : (
         <div className="hidden overflow-x-auto rounded-lg border md:block">
           <table className="w-full min-w-max border-collapse text-sm">

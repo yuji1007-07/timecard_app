@@ -54,6 +54,10 @@ export const UPGRADE_SQL: { name: string; sql: string }[] = [
     name: "Reflection.selfRating の初期値",
     sql: `ALTER TABLE "training"."Reflection" ALTER COLUMN "selfRating" SET DEFAULT 0`,
   },
+  {
+    name: "User.lastLoginAt（最終ログイン）",
+    sql: `ALTER TABLE "training"."User" ADD COLUMN IF NOT EXISTS "lastLoginAt" TIMESTAMP(3)`,
+  },
 ];
 
 /**
@@ -68,6 +72,22 @@ export const ONE_TIME_FIXES: { id: string; name: string; sql: string[] }[] = [
     sql: [
       `UPDATE "training"."Video" SET "series" = '問診' WHERE "series" = '' AND ("title" LIKE '問診%' OR "title" LIKE '初診フィードバック%')`,
       `UPDATE "training"."Video" SET "series" = 'KPI' WHERE "series" = ''`,
+    ],
+  },
+  {
+    id: "2026-12-11-last-login-backfill",
+    name: "最終ログインを記録し始める前の分を、視聴・フィードバック・質問・テストの最終日時から補う",
+    sql: [
+      `UPDATE "training"."User" u SET "lastLoginAt" = a."last"
+       FROM (
+         SELECT "userId", MAX("t") AS "last" FROM (
+           SELECT "userId", COALESCE("lastViewedAt", "updatedAt") AS "t" FROM "training"."ViewProgress"
+           UNION ALL SELECT "userId", "updatedAt" FROM "training"."Reflection"
+           UNION ALL SELECT "userId", "createdAt" FROM "training"."QuizAttempt"
+           UNION ALL SELECT "userId", "createdAt" FROM "training"."Inquiry"
+         ) x GROUP BY "userId"
+       ) a
+       WHERE u."id" = a."userId" AND u."lastLoginAt" IS NULL`,
     ],
   },
 ];

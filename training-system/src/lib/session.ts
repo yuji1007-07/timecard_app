@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { LEADER_POSITIONS } from "@/lib/constants";
 import { ensureSchema } from "@/lib/ensure-schema";
@@ -38,6 +39,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   await ensureSchema();
   const dbUser = await prisma.user.findUnique({ where: { id: su.id }, include: { store: true } });
   if (!dbUser || !dbUser.isActive) return null;
+  touchLastLogin(dbUser.id, dbUser.lastLoginAt);
   const isAdmin = dbUser.role === "ADMIN";
   return {
     id: dbUser.id,
@@ -52,6 +54,19 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     storeName: dbUser.store?.name ?? null,
     storeBrand: dbUser.store?.brand ?? null,
   };
+}
+
+// ログインしたままの人（ログイン画面を通らない人）も「使っている人」として数えるため、
+// 画面を開いたときにも最終ログインを更新する。書き込みは1時間に1回まで、画面の表示を待たせないよう応答後に行う
+const TOUCH_INTERVAL_MS = 60 * 60 * 1000;
+function touchLastLogin(userId: string, last: Date | null) {
+  if (last && Date.now() - last.getTime() < TOUCH_INTERVAL_MS) return;
+  const save = () => prisma.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } }).catch(() => {});
+  try {
+    after(save);
+  } catch {
+    void save(); // リクエストの外から呼ばれた場合
+  }
 }
 
 export async function requireUser(): Promise<CurrentUser> {

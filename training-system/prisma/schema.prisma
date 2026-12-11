@@ -27,6 +27,7 @@ model User {
   position     String   @default("STAFF")
   storeId      String?
   isActive     Boolean  @default(true)
+  lastLoginAt  DateTime? // 最後にログインした（画面を開いた）日時。進捗表の並び順と「未ログイン」の判定に使う
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

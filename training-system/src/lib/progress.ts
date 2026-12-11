@@ -12,6 +12,8 @@ export type MatrixUser = {
   name: string;
   loginId: string;
   position: string;
+  lastLoginAt: string | null; // 並び替え用（ISO）
+  lastLoginOn: string | null; // 表示用（日本時間の日付 YYYY-MM-DD）
   storeId: string | null;
   storeName: string;
   brand: string;
@@ -133,6 +135,8 @@ export async function getProgressMatrix(scope: { storeId?: string } = {}): Promi
       name: u.name,
       loginId: u.loginId,
       position: u.position,
+      lastLoginAt: u.lastLoginAt ? u.lastLoginAt.toISOString() : null,
+      lastLoginOn: u.lastLoginAt ? fmtDate(u.lastLoginAt) : null,
       storeId: u.storeId,
       storeName: u.store?.name ?? "（店舗なし）",
       brand: u.store?.brand ?? "（店舗なし）",
