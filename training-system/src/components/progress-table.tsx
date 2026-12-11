@@ -190,7 +190,6 @@ export function ProgressTable({ matrix, showStoreTabs }: { matrix: ProgressMatri
               最高 <span className={`font-semibold ${c.status === "PASSED" ? "text-green-700" : "text-red-600"}`}>{c.bestScore}点</span>（{c.attempts}回）
             </div>
           )}
-          {c.status === "COMPLETED" && !mv!.hasQuiz && <div className="text-xs font-medium text-blue-700">フィードバック未提出</div>}
           {c.feedbackOn && <div className="text-xs text-muted-foreground">フィードバック {md(c.feedbackOn)}</div>}
           {c.assigned && <Badge className="border-transparent bg-purple-100 text-purple-800">個人指定</Badge>}
         </div>
@@ -228,7 +227,6 @@ export function ProgressTable({ matrix, showStoreTabs }: { matrix: ProgressMatri
                 最高 <span className={`font-semibold ${c.status === "PASSED" ? "text-green-700" : "text-red-600"}`}>{c.bestScore}点</span>（{c.attempts}回）
               </div>
             )}
-            {c.status === "COMPLETED" && !v.hasQuiz && <div className="mt-1 text-xs font-medium text-blue-700">フィードバック未提出</div>}
             {c.completedOn && <div className="text-xs text-muted-foreground">視聴完了 {md(c.completedOn)}</div>}
             {c.feedbackOn && <div className="text-xs text-muted-foreground">フィードバック {md(c.feedbackOn)}</div>}
             {c.viewCount > 0 && (
@@ -501,7 +499,7 @@ export function IncompleteList({ matrix, showStoreTabs, today }: { matrix: Progr
               <div className={`mt-0.5 text-xs ${overdue ? "font-bold text-red-600" : "text-muted-foreground"}`}>
                 {due ? `期限 ${fmtDueDate(due)}` : "期限なし"}
                 {overdue && "　期限切れ"}
-                {c.status === "COMPLETED" && <span className="ml-2 font-normal text-muted-foreground">{!v.hasQuiz ? "フィードバック未提出" : c.attempts > 0 ? `テスト未合格（最高${c.bestScore}点）` : "テスト未受験"}</span>}
+                {c.status === "COMPLETED" && <span className="ml-2 font-normal text-muted-foreground">{c.attempts > 0 ? `テスト未合格（最高${c.bestScore}点）` : "テスト未受験"}</span>}
               </div>
             </div>
           ))}
@@ -538,7 +536,7 @@ export function IncompleteList({ matrix, showStoreTabs, today }: { matrix: Progr
                     <StatusBadge status={c.status} percent={c.percent} />
                     {c.status === "COMPLETED" && (
                       <div className="mt-1 text-xs text-muted-foreground">
-                        {!v.hasQuiz ? "フィードバック未提出" : c.attempts > 0 ? `テスト未合格（最高${c.bestScore}点）` : "テスト未受験"}
+                        {c.attempts > 0 ? `テスト未合格（最高${c.bestScore}点）` : "テスト未受験"}
                       </div>
                     )}
                   </td>

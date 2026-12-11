@@ -70,7 +70,7 @@ const feedbackSchema = z.object({
   action: z.string().trim().min(1, "今後の実用法を入力してください").max(1000, "今後の実用法は1000文字以内で入力してください"),
 });
 
-/** フィードバック（感想と今後の実用法）。視聴完了後に書ける。提出すると研修として「完了」になる */
+/** フィードバック（感想と今後の実用法）。視聴完了後に書ける。任意（研修の「完了」は視聴完了で決まる） */
 export async function saveFeedback(_prev: unknown, formData: FormData) {
   const user = await requireUser();
   const parsed = feedbackSchema.safeParse({

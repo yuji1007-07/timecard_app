@@ -16,7 +16,7 @@ export default async function AdminProgressPage() {
     <div>
       <PageHeader
         title="進捗表"
-        description="店舗ごとの完了人数をまとめて表示します。店舗名を押すと、スタッフごとの視聴・フィードバックの状況（視聴回数・最終視聴日）が開きます。「完了」は、視聴とフィードバック提出の両方が済んだ人です。"
+        description="店舗ごとの完了人数をまとめて表示します。店舗名を押すと、スタッフごとの視聴・フィードバックの状況（視聴回数・最終視聴日）が開きます。「完了」は、動画を最後まで視聴した人です（フィードバックは任意で、未提出でも完了です）。"
         action={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">

@@ -55,7 +55,7 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
   const completed = !!progress?.completedAt;
   const passed = attempts.some((a) => a.passed);
   const hasQuiz = QUIZ_ENABLED && video.questions.length > 0;
-  const status = statusOf(progress, { passed, hasQuiz, hasFeedback: !!reflection });
+  const status = statusOf(progress, { passed, hasQuiz });
   const bestScore = attempts.length ? Math.max(...attempts.map((a) => a.percent)) : null;
   const required = isRequiredFor(video, viewer, assignment);
   const dueDate = effectiveDueDate(video, assignment);
@@ -165,13 +165,13 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
           </Card>
         )}
 
-        {/* 3. フィードバック（感想と今後の実用法）。提出すると研修として「完了」になる */}
+        {/* 3. フィードバック（感想と今後の実用法）。任意（視聴が終われば研修としては「完了」） */}
         {ready && (
           <Card id="feedback" className={completed && !reflection ? "border-blue-300 ring-1 ring-blue-200" : ""}>
             <CardHeader>
               <CardTitle>フィードバック{reflection ? "（提出済み）" : ""}</CardTitle>
               <CardDescription>
-                動画を見た感想と、今後どう活かすかを書いてください。{reflection ? "書き直すこともできます。" : "提出すると「完了」になります。"}
+                動画を見た感想と、今後どう活かすかを書いてください。{reflection ? "書き直すこともできます。" : "研修は視聴が終われば「完了」です（フィードバックは未提出でも完了扱い）。"}
               </CardDescription>
             </CardHeader>
             <CardContent>

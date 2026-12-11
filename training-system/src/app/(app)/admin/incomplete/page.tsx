@@ -14,7 +14,7 @@ export default async function AdminIncompletePage() {
     <div>
       <PageHeader
         title="必修の未完了者"
-        description="必修動画がまだ完了していないスタッフです（動画を見て、フィードバックを提出するまでを「完了」とします）。期限切れは赤で表示します。"
+        description="必修動画がまだ完了していないスタッフです（動画を最後まで視聴したら「完了」とします。フィードバックは未提出でも完了です）。期限切れは赤で表示します。"
       />
       <Card>
         <CardContent className="pt-5">

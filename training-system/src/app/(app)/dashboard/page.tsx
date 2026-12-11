@@ -36,7 +36,7 @@ export default async function DashboardPage() {
       const passed = mine.some((a) => a.passed);
       const p = progressMap.get(v.id);
       const hasQuiz = QUIZ_ENABLED && v._count.questions > 0;
-      const status = statusOf(p, { passed, hasQuiz, hasFeedback: feedbackSet.has(v.id) });
+      const status = statusOf(p, { passed, hasQuiz });
       const done = isDone(status);
       const assignment = assignments.get(v.id) ?? null;
       const required = isRequiredFor(v, viewer, assignment);
@@ -55,6 +55,7 @@ export default async function DashboardPage() {
         isPublished: v.isPublished,
         required,
         assigned: !!assignment,
+        feedback: feedbackSet.has(v.id),
         dueDate,
         dueState,
         status,
@@ -74,7 +75,7 @@ export default async function DashboardPage() {
         description={
           user.isAdmin
             ? "本部はすべての動画を確認できます（スタッフには対象の動画だけが表示されます）。"
-            : "あなたが対象の動画です。視聴したあと、感想と今後の実用法（フィードバック）を書くと完了になります。"
+            : "あなたが対象の動画です。最後まで視聴すると完了です。感想と今後の実用法（フィードバック）もぜひ書いてください（未提出でも完了扱いです）。"
         }
       />
       <VideoList items={items} />

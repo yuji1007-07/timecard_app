@@ -55,27 +55,27 @@ export function effectiveDueDate(video: { dueDate: string | null }, assignment: 
   return assignment?.dueDate ?? video.dueDate;
 }
 
-// NOT_STARTED: 未視聴 / IN_PROGRESS: 視聴中 / COMPLETED: 視聴は完了（フィードバックやテストがまだ） / PASSED: 研修として完了
+// NOT_STARTED: 未視聴 / IN_PROGRESS: 視聴中 / COMPLETED: 視聴は完了（テストがまだ） / PASSED: 研修として完了
 export type ProgressStatus = "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "PASSED";
 
 export const STATUS_LABELS: Record<ProgressStatus, string> = {
   NOT_STARTED: "未視聴",
   IN_PROGRESS: "視聴中",
-  COMPLETED: "視聴完了（フィードバック待ち）",
+  COMPLETED: "視聴完了（テスト待ち）",
   PASSED: "完了",
 };
 
 /**
- * 進捗の状態。研修の「完了」は、視聴完了 ＋ フィードバック提出（＋テストを使う動画は合格）。
+ * 進捗の状態。研修の「完了」は、視聴完了（テストを使う動画は合格も）。
+ * フィードバックは任意で、未提出でも視聴が終わっていれば完了とする。
  *  - hasQuiz: その動画でテストを使うか（QUIZ_ENABLED が false なら常に false を渡す）
  */
 export function statusOf(
   progress: { percent: number; completedAt: Date | string | null } | null | undefined,
-  opts: { passed: boolean; hasQuiz: boolean; hasFeedback: boolean }
+  opts: { passed: boolean; hasQuiz: boolean }
 ): ProgressStatus {
   if (progress?.completedAt) {
-    if (opts.hasQuiz && !opts.passed) return "COMPLETED";
-    return opts.hasFeedback ? "PASSED" : "COMPLETED";
+    return opts.hasQuiz && !opts.passed ? "COMPLETED" : "PASSED";
   }
   if (progress && progress.percent > 0) return "IN_PROGRESS";
   return "NOT_STARTED";

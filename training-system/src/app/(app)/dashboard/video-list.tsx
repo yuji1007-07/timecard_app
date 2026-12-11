@@ -29,6 +29,7 @@ export type VideoItem = {
   bestScore: number | null;
   hasQuiz: boolean;
   done: boolean;
+  feedback: boolean; // フィードバック提出済みか（任意。完了には関係しない）
   priority: number;
 };
 
@@ -122,7 +123,8 @@ export function VideoList({ items: all }: { items: VideoItem[] }) {
                   <div className="text-base font-semibold leading-snug text-navy">{v.title}</div>
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={v.status} percent={v.percent} />
-                    {v.status === "COMPLETED" && <span className="text-xs font-medium text-blue-700">フィードバックを書くと完了</span>}
+                    {v.status === "COMPLETED" && <span className="text-xs font-medium text-blue-700">テストに合格すると完了</span>}
+                    {v.done && !v.feedback && <span className="text-xs text-muted-foreground">フィードバックもぜひ（任意）</span>}
                     {v.bestScore !== null && <span className="text-xs text-muted-foreground">テスト最高 {v.bestScore}点</span>}
                   </div>
                   {v.dueDate && (

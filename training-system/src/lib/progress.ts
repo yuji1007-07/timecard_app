@@ -110,7 +110,7 @@ export async function getProgressMatrix(scope: { storeId?: string } = {}): Promi
       const hasQuiz = QUIZ_ENABLED && v._count.questions > 0;
       const fb = feedbackMap.get(key(u.id, v.id)) ?? null;
       const asg = assignmentMap.get(key(u.id, v.id)) ?? null;
-      const status = statusOf(p, { passed: passedSet.has(key(u.id, v.id)), hasQuiz, hasFeedback: !!fb });
+      const status = statusOf(p, { passed: passedSet.has(key(u.id, v.id)), hasQuiz });
       cells[u.id][v.id] = {
         target: isVideoVisibleTo(v, viewer, !!asg),
         required: isRequiredFor(v, viewer, asg),
